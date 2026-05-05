@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import api from './api/axios';
-import { Search, MapPin, Phone, Clock, ArrowUpDown, Send, ChevronRight, Menu, X } from 'lucide-react';
+import { Search, MapPin, Phone, Clock, Send, ChevronRight, Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import logo from './assets/logo.png';
 
@@ -101,7 +101,6 @@ const CatalogueApp = () => {
 
   // Filter & Sort States
   const [search, setSearch] = useState('');
-  const [sortOrder, setSortOrder] = useState('none');
   const [activeCategory, setActiveCategory] = useState('all');
 
   useEffect(() => {
@@ -130,15 +129,8 @@ const CatalogueApp = () => {
     if (activeCategory !== 'all') {
       result = result.filter(p => p.category === activeCategory);
     }
-    result = [...result].sort((a, b) => {
-      const priceA = a.variations[0]?.cataloguePrice || 0;
-      const priceB = b.variations[0]?.cataloguePrice || 0;
-      if (sortOrder === 'low') return priceA - priceB;
-      if (sortOrder === 'high') return priceB - priceA;
-      return 0;
-    });
     return result;
-  }, [products, search, activeCategory, sortOrder]);
+  }, [products, search, activeCategory]);
 
   return (
     <div className="min-h-screen bg-zinc-100 text-zinc-900 font-sans scroll-smooth">
@@ -205,8 +197,8 @@ const CatalogueApp = () => {
           ))}
         </div>
 
-        {/* Responsive Search & Sort Controls */}
-        <div className="grid grid-cols-1 md:grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-5 mb-12 bg-white p-5 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+        {/* Responsive Search Controls */}
+        <div className="grid grid-cols-1 gap-5 mb-12 bg-white p-5 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
           <div className="relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" size={20} />
             <input
@@ -216,19 +208,6 @@ const CatalogueApp = () => {
               onChange={(e) => setSearch(e.target.value)}
               className="w-full py-4 pr-4 pl-12 rounded-xl border-2 border-zinc-100 bg-zinc-50 outline-none text-base transition-colors focus:border-[#c5a059]"
             />
-          </div>
-
-          <div className="flex items-center gap-3 px-4 md:border-l-2 border-zinc-100 pt-4 md:pt-0 border-t-2 md:border-t-0 mt-2 md:mt-0">
-            <ArrowUpDown size={20} className="text-[#c5a059]" />
-            <select
-              value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value)}
-              className="w-full border-none bg-transparent font-semibold text-zinc-700 cursor-pointer outline-none text-base py-4 appearance-none"
-            >
-              <option value="none">Sort: Featured Items</option>
-              <option value="low">Price: Lowest First</option>
-              <option value="high">Price: Highest First</option>
-            </select>
           </div>
         </div>
 
@@ -345,7 +324,7 @@ const ProductCard = ({ product }) => {
   const handleWhatsAppOrder = () => {
     const phoneNumber = "918921137581";
     const sizeAdd = sortedVariations.length > 1 ? `\nSize: ${currentVariation?.size.toUpperCase()}` : '';
-    const message = encodeURIComponent(`Hi Trophy World! 👋\n\nI saw the *${product.name}* on your digital catalogue.${sizeAdd}\nPrice: ₹${currentVariation?.cataloguePrice}\n\nI'm interested in ordering this.`);
+    const message = encodeURIComponent(`Hi Trophy World! 👋\n\nI saw the *${product.name}* on your digital catalogue.${sizeAdd}\n\nI'm interested in ordering this.`);
     window.open(`https://wa.me/${phoneNumber}?text=${message}`, '_blank');
   };
 
@@ -475,17 +454,10 @@ const ProductCard = ({ product }) => {
           </div>
         </div>
 
-        <div className="mt-auto flex justify-between items-end">
-          <div>
-            <span className="text-xs text-zinc-400 block uppercase font-bold tracking-wider mb-1">
-              {sortedVariations.length > 1 ? `Price (${currentVariation?.size.toUpperCase()})` : 'Price'}
-            </span>
-            <span className="text-3xl font-extrabold text-zinc-900 leading-none">₹{currentVariation?.cataloguePrice || 0}</span>
-          </div>
-
+        <div className="mt-auto flex justify-end">
           <button
             onClick={handleWhatsAppOrder}
-            className="bg-zinc-900 text-[#c5a059] border-none px-6 py-3.5 rounded-xl cursor-pointer font-bold text-[15px] flex items-center gap-2 transition-all duration-300 shadow-lg hover:bg-[#c5a059] hover:text-white hover:-translate-y-1"
+            className="w-full bg-zinc-900 text-[#c5a059] border-none px-6 py-3.5 rounded-xl cursor-pointer font-bold text-[15px] flex items-center justify-center gap-2 transition-all duration-300 shadow-lg hover:bg-[#c5a059] hover:text-white hover:-translate-y-1"
           >
             <Send size={18} /> Enquire
           </button>
